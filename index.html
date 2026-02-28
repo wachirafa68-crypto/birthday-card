@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Card Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* ส่วนตกแต่งความสวยงาม (CSS) */
+        body { 
+            font-family: 'Kanit', sans-serif; 
+            background-color: #fdf2f8; 
+            margin: 0; 
+            padding: 20px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+        }
+        .container { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1); 
+            max-width: 500px; 
+            width: 100%; 
+            text-align: center; 
+        }
+        h1 { color: #db2777; }
+        input, textarea, button { 
+            width: 100%; 
+            margin: 10px 0; 
+            padding: 12px; 
+            border-radius: 8px; 
+            border: 1px solid #ccc; 
+            font-size: 16px; 
+            box-sizing: border-box; 
+            font-family: 'Kanit', sans-serif;
+        }
+        button { 
+            background-color: #db2777; 
+            color: white; 
+            border: none; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            font-weight: bold; 
+            font-size: 18px;
+        }
+        button:hover { background-color: #be185d; transform: scale(1.02); }
+        
+        /* ลูกเล่นของการ์ดตอนแสดงผล */
+        .card-preview { 
+            display: none; 
+            margin-top: 20px; 
+            padding: 40px 20px; 
+            border-radius: 15px; 
+            background: linear-gradient(135deg, #fce7f3, #fbcfe8); 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2); 
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            position: relative; 
+            overflow: hidden; 
+        }
+        .card-preview h2 { color: #9d174d; font-size: 28px; margin-bottom: 10px; }
+        .card-preview p { color: #4c1d95; font-size: 18px; line-height: 1.5; }
+        
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* ลูกเล่นลูกปา (Confetti) ตกแต่งการ์ด */
+        .confetti { position: absolute; width: 10px; height: 10px; opacity: 0.7; animation: fall 3s infinite linear; }
+        .c1 { left: 10%; background-color: #f87171; animation-delay: 0s; }
+        .c2 { left: 30%; background-color: #60a5fa; animation-delay: 0.5s; }
+        .c3 { left: 50%; background-color: #34d399; animation-delay: 1s; }
+        .c4 { left: 70%; background-color: #a78bfa; animation-delay: 1.5s; }
+        .c5 { left: 90%; background-color: #fcd34d; animation-delay: 0.2s; }
+
+        @keyframes fall {
+            0% { top: -20px; transform: rotate(0deg); }
+            100% { top: 100%; transform: rotate(360deg); }
+        }
+
+        /* ส่วนแสดงข้อมูลเกณฑ์ให้คะแนนด้านล่าง */
+        .info-section { 
+            margin-top: 30px; 
+            text-align: left; 
+            background: white; 
+            padding: 20px; 
+            border-radius: 10px; 
+            width: 100%; 
+            max-width: 500px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-left: 5px solid #3b82f6;
+        }
+        .info-section h3 { margin-top: 0; color: #1f2937; font-size: 16px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
+        .info-section ul { padding-left: 20px; color: #4b5563; font-size: 14px; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🎉 สร้างการ์ดอวยพรวันเกิด 🎉</h1>
+        <input type="text" id="recipientName" placeholder="พิมพ์ชื่อผู้รับ (เช่น เพื่อนรัก)" required>
+        <textarea id="birthdayMessage" rows="4" placeholder="พิมพ์ข้อความอวยพรของคุณที่นี่..." required></textarea>
+        <button onclick="generateCard()">✨ สร้างการ์ดเลย! ✨</button>
+
+        <div class="card-preview" id="cardResult">
+            <div class="confetti c1"></div><div class="confetti c2"></div>
+            <div class="confetti c3"></div><div class="confetti c4"></div>
+            <div class="confetti c5"></div>
+            
+            <h2>สุขสันต์วันเกิดนะ 🎂<br><span id="outName"></span></h2>
+            <p id="outMessage"></p>
+        </div>
+    </div>
+
+    <div class="info-section">
+        <h3>📋 รายชื่อสมาชิกและหน้าที่รับผิดชอบ (1 คะแนน)</h3>
+        <ul>
+            <li><strong>นางสาวธัญทิพ คงยิ่ง</strong> (68130042046) - หน้าที่: ทำไฟล์และรูปผลลัพธ์ของเว็บแอพ</li>
+            <li><strong>นางสาวธัญรัตน์ ทองศรี</strong> (68130042055) - หน้าที่: ระบุข้อมูล building blocks</li>
+            <li><strong>นายวชิระ เฝ้าเวียงคำ</strong> (68130043942) - หน้าที่: ทำไฟล์และรูปผลลัพธ์ของเว็บแอพ</li>
+            <li><strong>นายวุฒิภัทร จำปาจันทร์</strong> (68130044235) - หน้าที่: ระบุข้อมูล building blocks</li>
+        </ul>
+
+        <h3>🧱 ข้อมูล Building Blocks (2 คะแนน)</h3>
+        <ul>
+            <li><strong>HTML:</strong> ใช้สร้างโครงสร้างหน้าเว็บ เช่น กล่องข้อความ (Input), ปุ่มกด (Button) และแบ่งสัดส่วนหน้าเว็บ</li>
+            <li><strong>CSS:</strong> ใช้ตกแต่งความสวยงาม เช่น การใช้ฟอนต์ Kanit, การไล่สีพื้นหลัง, และการสร้างแอนิเมชันลูกปาตกลงมา (Keyframes)</li>
+            <li><strong>JavaScript:</strong> ใช้สร้างการทำงาน (Logic) โดยดึงข้อมูลจากช่องกรอกข้อความมาแสดงผลบนการ์ด และสั่งให้การ์ดปรากฏขึ้นเมื่อกดปุ่ม</li>
+        </ul>
+    </div>
+
+    <script>
+        function generateCard() {
+            var name = document.getElementById('recipientName').value;
+            var message = document.getElementById('birthdayMessage').value;
+
+            if(name.trim() === "" || message.trim() === "") {
+                alert("กรุณากรอกชื่อและข้อความอวยพรให้ครบถ้วนก่อนสร้างการ์ดครับ/ค่ะ!");
+                return;
+            }
+
+            document.getElementById('outName').innerText = name;
+            document.getElementById('outMessage').innerText = message;
+            
+            var card = document.getElementById('cardResult');
+            card.style.display = 'block';
+            
+            card.style.animation = 'none';
+            card.offsetHeight; 
+            card.style.animation = null; 
+        }
+    </script>
+</body>
+</html>
